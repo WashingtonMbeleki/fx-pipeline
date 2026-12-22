@@ -1,6 +1,6 @@
 # fx-pipeline
 
-An event-driven, serverless Foreign Exchange (FX) data pipeline built on Microsoft Azure (Free Tier) in `southafricanorth`.
+An event-driven, serverless batch Foreign Exchange (FX) ETL data pipeline built on Microsoft Azure (Free Tier) in `southafricanorth`.
 
 Every morning at **08:00 SAST (06:00 UTC)**, an Azure Function fetches daily USD exchange rates (ZAR, EUR, GBP) from the Frankfurter API, lands the raw JSON in Azure Blob Storage (Data Lake), and automatically triggers a second function to parse, deduplicate, and load the structured records into an Azure SQL Database (Data Warehouse).
 
