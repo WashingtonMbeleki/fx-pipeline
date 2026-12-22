@@ -1,0 +1,38 @@
++-----------------------------------------------------------------------+
+|                         Frankfurter FX API                            |
+|                  (External Source: USD/ZAR, EUR, GBP)                 |
++-----------------------------------+-----------------------------------+
+                                    |
+                                    |  requests rates (HTTP GET)
+                                    v
++-----------------------------------------------------------------------+
+|  1. RATE INGESTION (Extract)                                          |
+|     [Azure Timer Trigger]  -- 08:00 SAST (06:00 UTC) daily            |
+|              |                                                        |
+|              v                                                        |
+|     [Azure Function: fetch_fx_rates]  (function_app.py)               |
++-----------------------------------+-----------------------------------+
+                                    |
+                                    |  writes raw JSON payload
+                                    v
++-----------------------------------------------------------------------+
+|  2. RATE STORAGE (Data Lake / Staging)                                |
+|     [Azure Blob Storage: washiefxraw2026 / raw-rates]                 |
+|     File: {YYYY-MM-DD}_rates.json                                     |
++-----------------------------------+-----------------------------------+
+                                    |
+                                    |  blob trigger (event-driven)
+                                    v
++-----------------------------------------------------------------------+
+|  3. RATE PROCESSING (Transform)                                       |
+|     [Azure Function: process_fx_rates]  (function_app.py)             |
+|     Parses JSON, extracts fields, checks for duplicates               |
++-----------------------------------+-----------------------------------+
+                                    |
+                                    |  inserts missing rows (pyodbc)
+                                    v
++-----------------------------------------------------------------------+
+|  4. RATE PERSISTENCE (Load / Data Warehouse)                          |
+|     [Azure SQL Database: fx-db / dbo.daily_rates]                     |
+|     Server: fx-sql-server  |  UNIQUE (rate_date, base, quote)         |
++-----------------------------------------------------------------------+
