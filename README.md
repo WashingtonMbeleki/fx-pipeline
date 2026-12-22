@@ -67,8 +67,8 @@ Project Structure
 └── .gitignore
 
 
-## 1. Where does it Extract, Transform, and Load?Extract
-- (E) → RATE INGESTION:
+## 1. Where does it Extract, Transform, and Load?
+- Extract(E) → RATE INGESTION:
 The Azure timer wakes up at 08:00 SAST and triggers fetch_fx_rates. That function requests the live exchange rates from the Frankfurter FX API and pulls the raw JSON payload into your system.
 
 - Staging / Raw Landing → RATE STORAGE:
